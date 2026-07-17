@@ -77,6 +77,15 @@ around earnings; agent should mention it in the trade plan.
 - [ ] Integrated
 Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
 
+### 9. Signal glow background
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
+Notes: After a RUN, the page background picks up a dim radial beam from the
+top-right — green for LONG, red for SHORT, nothing for HOLD. Panels keep their
+opaque terminal backgrounds; the glow lives only on the black page behind them,
+fading in over ~1.6s.
+
 ---
 
 ## ✅ SHIPPED (prototype phase, in Claude.ai artifact)

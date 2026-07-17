@@ -84,6 +84,14 @@ export default function Flash() {
   const rec = d?.recommendation || "HOLD";
   const recColor = rec === "LONG" ? C.green : rec === "SHORT" ? C.red : C.amber;
 
+  // signal glow: dim beam of green (LONG) or red (SHORT) over the black bg
+  const glowTint =
+    d && !loading && rec === "LONG"
+      ? "rgba(46, 219, 138, 0.20)"
+      : d && !loading && rec === "SHORT"
+        ? "rgba(255, 77, 94, 0.17)"
+        : null;
+
   return (
     <div
       style={{
@@ -92,8 +100,22 @@ export default function Flash() {
         fontFamily: MONO,
         color: C.text,
         padding: "0 0 48px",
+        position: "relative",
       }}
     >
+      <div
+        style={{
+          position: "fixed",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 0,
+          opacity: glowTint ? 1 : 0,
+          transition: "opacity 1.6s ease",
+          background: glowTint
+            ? `radial-gradient(130% 100% at 84% -12%, ${glowTint} 0%, transparent 60%)`
+            : "none",
+        }}
+      />
       {/* header */}
       <div
         style={{
@@ -104,6 +126,8 @@ export default function Flash() {
           alignItems: "center",
           flexWrap: "wrap",
           gap: 8,
+          position: "relative",
+          zIndex: 1,
         }}
       >
         <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.2em", color: C.amber }}>
@@ -114,7 +138,7 @@ export default function Flash() {
         </div>
       </div>
 
-      <div style={{ maxWidth: 1060, margin: "0 auto", padding: "24px 20px 0" }}>
+      <div style={{ maxWidth: 1060, margin: "0 auto", padding: "24px 20px 0", position: "relative", zIndex: 1 }}>
         <Terminal
           ticker={ticker}
           onTickerChange={setTicker}
