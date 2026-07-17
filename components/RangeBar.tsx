@@ -2,8 +2,8 @@
 
 import { C, fmt } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle } from "./ui";
 
+/* Bare content — rendered inside a workspace Panel */
 export function RangeBar({ d }: { d: Analysis }) {
   const rangePos =
     d.week52High > d.week52Low
@@ -11,9 +11,8 @@ export function RangeBar({ d }: { d: Analysis }) {
       : 50;
 
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Position in 52-week range</PanelTitle>
-      <div style={{ position: "relative", height: 6, background: C.grid, margin: "18px 0 6px" }}>
+    <div>
+      <div style={{ position: "relative", height: 6, background: C.grid, margin: "12px 0 6px" }}>
         <div
           style={{
             position: "absolute",

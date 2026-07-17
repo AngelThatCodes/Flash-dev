@@ -39,6 +39,8 @@ Respond with ONLY a valid JSON object. No markdown, no backticks, no commentary 
  "rationale": "",
  "keySignals": ["", "", ""],
  "risks": ["", ""],
+ "fundamentals": {"enterpriseValue": "", "evToEbitda": null, "forwardPE": null, "trailingPE": null, "pegRatio": null, "priceToBook": null, "priceToSales": null, "beta": null, "epsTTM": null, "dividendYieldPct": null},
+ "news": [{"headline": "", "source": "", "when": "", "tone": "NEU"}],
  "avgVolume": 0,
  "latestVolume": 0,
  "maxVolume": 0,
@@ -54,6 +56,8 @@ Respond with ONLY a valid JSON object. No markdown, no backticks, no commentary 
 For "history": give EXACTLY 8 points from ~5 years ago to now, each with a short period label like "2021", "2025", "Now". The last point must equal currentPrice.
 Volume study (in millions of shares): "avgVolume" = average daily volume, "latestVolume" = most recent session volume, "maxVolume" = highest daily volume of the past year. "volumeSeries" = EXACTLY 12 points of average daily volume per month for the last 12 months, oldest first, p = 3-letter month.
 Volatility (annualized realized volatility, %): "volMonthly" = EXACTLY 12 monthly values for the last 12 months, oldest first, p like "Aug 25". "volDaily" = EXACTLY 28 values estimating daily volatility over the last 28 trading days, oldest first, p like "Jun 17". Base estimates on real price ranges found in search; approximate where exact data is unavailable.
+"fundamentals": key valuation metrics found via search; use null for anything you cannot source reliably. "enterpriseValue" is a short string like "3.9T".
+"news": EXACTLY 4 recent headlines about the company from search, newest first. "when" is a short relative label like "2h" or "Jul 15". "tone" is POS, NEG, or NEU for the stock.
 "valuationSummary": max 2 short sentences on what growth the market is pricing in vs. what is realistic.
 "rationale": max 3 short sentences justifying the LONG/SHORT/HOLD call, referencing where price sits vs 52w range and intrinsic value.
 Keep every string field brief. Output compact JSON on a single line with no line breaks.`;
@@ -170,6 +174,7 @@ export async function fetchAnalysis(ticker: string): Promise<Analysis> {
     rationale: "",
     keySignals: [],
     risks: [],
+    news: [],
     avgVolume: 0,
     latestVolume: 0,
     maxVolume: 0,
@@ -178,6 +183,19 @@ export async function fetchAnalysis(ticker: string): Promise<Analysis> {
     volDaily: [],
     ...d,
     ticker: (d.ticker || ticker).toUpperCase(),
+    fundamentals: {
+      enterpriseValue: "—",
+      evToEbitda: null,
+      forwardPE: null,
+      trailingPE: null,
+      pegRatio: null,
+      priceToBook: null,
+      priceToSales: null,
+      beta: null,
+      epsTTM: null,
+      dividendYieldPct: null,
+      ...(d.fundamentals || {}),
+    },
     projections: {
       fiveYear: scen(d.projections?.fiveYear),
       tenYear: scen(d.projections?.tenYear),

@@ -13,6 +13,10 @@ export type MarketData = {
   ticker: string;
   asOf: string; // date of latest bar
   currentPrice: number; // latest close
+  prevClose: number;
+  open: number; // latest session
+  dayHigh: number;
+  dayLow: number;
   week52High: number;
   week52Low: number;
   high2y: number; // highest close in the 2y window (floor for ATH)
@@ -39,6 +43,28 @@ export type HistoryPoint = { period: string; price: number };
 
 export type Recommendation = "LONG" | "SHORT" | "HOLD";
 
+/* Agent-researched key metrics (web search) — null where nothing reliable found.
+   Phase 2 moves what it can to a real fundamentals source. */
+export type Fundamentals = {
+  enterpriseValue: string;
+  evToEbitda: number | null;
+  forwardPE: number | null;
+  trailingPE: number | null;
+  pegRatio: number | null;
+  priceToBook: number | null;
+  priceToSales: number | null;
+  beta: number | null;
+  epsTTM: number | null;
+  dividendYieldPct: number | null;
+};
+
+export type NewsItem = {
+  headline: string;
+  source: string;
+  when: string;
+  tone: "POS" | "NEG" | "NEU";
+};
+
 export type Analysis = {
   ticker: string;
   companyName: string;
@@ -63,6 +89,8 @@ export type Analysis = {
   rationale: string;
   keySignals: string[];
   risks: string[];
+  fundamentals: Fundamentals;
+  news: NewsItem[];
   avgVolume: number;
   latestVolume: number;
   maxVolume: number;

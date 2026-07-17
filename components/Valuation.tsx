@@ -2,14 +2,14 @@
 
 import { C, fmt, pct } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle, Stat } from "./ui";
+import { Stat } from "./ui";
 
+/* Bare content — rendered inside a workspace Panel */
 export function Valuation({ d }: { d: Analysis }) {
   const ivGap = ((d.intrinsicValue - d.currentPrice) / d.currentPrice) * 100;
 
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Valuation — reverse DCF</PanelTitle>
+    <div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
         <Stat label="Intrinsic value" value={fmt(d.intrinsicValue)} tone={ivGap >= 0 ? "up" : "down"} />
         <Stat label="vs. price" value={pct(ivGap)} tone={ivGap >= 0 ? "up" : "down"} />

@@ -12,14 +12,14 @@ import {
 } from "recharts";
 import { C, MONO } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle, ChartTip } from "./ui";
+import { ChartTip } from "./ui";
 
+/* Bare content — rendered inside a workspace Panel */
 export function PriceChart({ d }: { d: Analysis }) {
   // dense daily series (Phase 1, real closes) vs the agent's sparse 8 points
   const dense = d.history.length > 40;
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Price history — {dense ? "2 years · daily closes" : "5 years"}</PanelTitle>
+    <div>
       <div style={{ width: "100%", height: 280 }}>
         <ResponsiveContainer>
           <ComposedChart data={d.history} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>

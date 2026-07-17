@@ -77,6 +77,20 @@ around earnings; agent should mention it in the trade plan.
 - [ ] Integrated
 Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
 
+### 11. Focus workspace (alphaspace-style)
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
+Notes: Every research section is a collapsible module with a clickable title
+bar. Sticky VIEWS switchboard: one click focuses a section (expands it,
+minimizes the rest to slim bars); ALL restores the board; clicking a minimized
+bar swaps focus instantly. Panels stay mounted while minimized — no refetch,
+"flash speed". Adds three panels toward the alphaspace reference: OVERVIEW
+(prev close / open / day range, computed from real bars), NEWS (4 agent-searched
+headlines with POS/NEG/NEU tone), FUNDAMENTALS (EV, EV/EBITDA, fwd/trailing P/E,
+PEG, P/B, P/S, beta, EPS, dividend yield — agent-researched until a real
+fundamentals feed lands in Phase 2).
+
 ### 10. Black + teal wave theme
 - [x] Designed
 - [x] Coded

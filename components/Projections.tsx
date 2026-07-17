@@ -12,7 +12,7 @@ import {
 } from "recharts";
 import { C, MONO, fmt, pct } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle, ChartTip } from "./ui";
+import { ChartTip } from "./ui";
 
 export function Projections({ d }: { d: Analysis }) {
   const projData = [
@@ -37,8 +37,7 @@ export function Projections({ d }: { d: Analysis }) {
   ];
 
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Price projection — 5 & 10 year scenarios</PanelTitle>
+    <div>
       <div style={{ width: "100%", height: 260 }}>
         <ResponsiveContainer>
           <ComposedChart data={projData} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>

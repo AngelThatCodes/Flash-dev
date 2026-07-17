@@ -13,9 +13,9 @@ import {
 } from "recharts";
 import { C, MONO, fmt, pct } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle } from "./ui";
 import { Gauge } from "./Gauge";
 
+/* Bare content — rendered inside a workspace Panel */
 export function VolumeStudy({ d }: { d: Analysis }) {
   if ((d.volumeSeries || []).length === 0) return null;
   return (
@@ -26,15 +26,7 @@ export function VolumeStudy({ d }: { d: Analysis }) {
         gap: 18,
       }}
     >
-      <div
-        style={{
-          background: C.panel,
-          border: `1px solid ${C.border}`,
-          padding: "16px 18px",
-          minWidth: 0,
-        }}
-      >
-        <PanelTitle>Volume — avg daily by month (M shares)</PanelTitle>
+      <div style={{ minWidth: 0 }}>
         <div style={{ width: "100%", height: 200 }}>
           <ResponsiveContainer>
             <BarChart data={d.volumeSeries} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

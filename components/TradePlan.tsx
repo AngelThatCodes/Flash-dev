@@ -2,15 +2,14 @@
 
 import { C, fmt, pct } from "@/lib/theme";
 import type { Analysis } from "@/lib/types";
-import { PanelTitle, Stat } from "./ui";
+import { Stat } from "./ui";
 
+/* Bare content — rendered inside a workspace Panel */
 export function TradePlan({ d }: { d: Analysis }) {
-  const rec = d.recommendation || "HOLD";
   const upside = ((d.targetPrice - d.currentPrice) / d.currentPrice) * 100;
 
   return (
-    <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Trade plan — {rec.toLowerCase()} setup</PanelTitle>
+    <div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 14 }}>
         <Stat label="Entry" value={fmt(d.entryPrice)} />
         <Stat label="Target" value={fmt(d.targetPrice)} tone={upside >= 0 ? "up" : "down"} />
