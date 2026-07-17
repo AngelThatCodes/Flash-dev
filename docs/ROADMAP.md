@@ -11,11 +11,11 @@ commit as the feature it describes.
 - [x] `.env.local` with `ANTHROPIC_API_KEY`, `POLYGON_API_KEY` (never committed)
 
 ## Phase 1 — Real data
-- [ ] `/api/market/[ticker]` route: Polygon daily OHLCV (2 years), cached to respect 5 calls/min
-- [ ] Volume study reads real volume (monthly averages, latest session, 52w max)
-- [ ] Realized volatility computed from real closes (daily + monthly, annualized)
-- [ ] 3D matrix consumes real vol values
-- [ ] Price history chart uses real closes (upgrade from 8 points to full daily series)
+- [x] `/api/market/[ticker]` route: Polygon daily OHLCV (2 years), cached to respect 5 calls/min
+- [x] Volume study reads real volume (monthly averages, latest session, 52w max)
+- [x] Realized volatility computed from real closes (daily + monthly, annualized)
+- [x] 3D matrix consumes real vol values
+- [x] Price history chart uses real closes (upgrade from 8 points to full daily series)
 
 ## Phase 2 — Smarter agent
 - [ ] `/api/analyze` route: send REAL computed stats to Claude → agent focuses on

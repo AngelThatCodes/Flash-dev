@@ -15,9 +15,11 @@ import type { Analysis } from "@/lib/types";
 import { PanelTitle, ChartTip } from "./ui";
 
 export function PriceChart({ d }: { d: Analysis }) {
+  // dense daily series (Phase 1, real closes) vs the agent's sparse 8 points
+  const dense = d.history.length > 40;
   return (
     <div style={{ background: C.panel, border: `1px solid ${C.border}`, padding: "16px 18px" }}>
-      <PanelTitle>Price history — 5 years</PanelTitle>
+      <PanelTitle>Price history — {dense ? "2 years · daily closes" : "5 years"}</PanelTitle>
       <div style={{ width: "100%", height: 280 }}>
         <ResponsiveContainer>
           <ComposedChart data={d.history} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
@@ -33,6 +35,7 @@ export function PriceChart({ d }: { d: Analysis }) {
               tick={{ fill: C.muted, fontSize: 10, fontFamily: MONO }}
               tickLine={false}
               axisLine={{ stroke: C.border }}
+              minTickGap={dense ? 70 : 5}
             />
             <YAxis
               tick={{ fill: C.muted, fontSize: 10, fontFamily: MONO }}
@@ -67,7 +70,8 @@ export function PriceChart({ d }: { d: Analysis }) {
               stroke={C.amber}
               strokeWidth={2}
               fill="url(#pg)"
-              dot={{ r: 2, fill: C.amber }}
+              dot={dense ? false : { r: 2, fill: C.amber }}
+              activeDot={{ r: 3, fill: C.amber }}
             />
           </ComposedChart>
         </ResponsiveContainer>

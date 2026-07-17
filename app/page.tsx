@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { C, MONO, fmt } from "@/lib/theme";
-import type { Analysis } from "@/lib/types";
+import type { Analysis, MarketData } from "@/lib/types";
 import { Terminal } from "@/components/Terminal";
 import { StatGrid } from "@/components/StatGrid";
 import { RangeBar } from "@/components/RangeBar";
@@ -42,14 +42,38 @@ export default function Flash() {
     setError(null);
     setD(null);
     try {
-      const res = await fetch("/api/analyze", {
+      // real market facts first — fast, and fails cheap on a bad ticker
+      const mRes = await fetch(`/api/market/${encodeURIComponent(t)}`);
+      const mBody = await mRes.json();
+      if (!mRes.ok) throw new Error(mBody.error || "Market data fetch failed");
+      const m = mBody as MarketData;
+
+      // then the agent for judgment: valuation, signal, projections
+      const aRes = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ticker: t }),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error || "Analysis failed. Try again.");
-      setD(body as Analysis);
+      const aBody = await aRes.json();
+      if (!aRes.ok) throw new Error(aBody.error || "Analysis failed. Try again.");
+      const a = aBody as Analysis;
+
+      // real data overrides anything the agent estimated
+      setD({
+        ...a,
+        currentPrice: m.currentPrice,
+        priceAsOf: `${m.asOf} close`,
+        week52High: m.week52High,
+        week52Low: m.week52Low,
+        allTimeHigh: Math.max(a.allTimeHigh || 0, m.high2y),
+        history: m.history,
+        avgVolume: m.avgVolume,
+        latestVolume: m.latestVolume,
+        maxVolume: m.maxVolume,
+        volumeSeries: m.volumeSeries,
+        volDaily: m.volDaily,
+        volMonthly: m.volMonthly,
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed. Try again.");
     } finally {
@@ -86,7 +110,7 @@ export default function Flash() {
           ⚡&nbsp;FLASH<span style={{ animation: "blink 1.1s step-end infinite" }}>▌</span>
         </div>
         <div style={{ fontSize: 10, color: C.muted, letterSpacing: "0.1em" }}>
-          LIVE WEB DATA · REVERSE DCF · TRADE SIGNALS · NOT FINANCIAL ADVICE
+          REAL EOD DATA · REVERSE DCF · TRADE SIGNALS · NOT FINANCIAL ADVICE
         </div>
       </div>
 
@@ -217,10 +241,10 @@ export default function Flash() {
                 paddingTop: 12,
               }}
             >
-              :: FLASH is an AI research tool for educational purposes. Prices, volume, and volatility
-              readings are sourced or estimated from live web search and may be delayed or approximate;
-              projections are model-generated scenarios, not forecasts. Nothing here is investment advice —
-              do your own diligence before trading.
+              :: FLASH is an AI research tool for educational purposes. Prices, volume, and volatility are
+              computed from end-of-day exchange data (Polygon.io) and may lag intraday moves; valuation,
+              signals, and projections are model-generated scenarios, not forecasts. Nothing here is
+              investment advice — do your own diligence before trading.
             </div>
           </div>
         )}

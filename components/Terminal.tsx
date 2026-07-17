@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { C, MONO } from "@/lib/theme";
 
 const BOOT_LINES = [
-  "FLASH v1.0 — session open",
-  "data feed ..... web search [LIVE]",
-  "model ......... claude-sonnet",
+  "FLASH v1.1 — session open",
+  "data feed ..... polygon.io EOD [LIVE]",
+  "model ......... claude-sonnet + web search",
   "modules ....... price / volume / 3D volatility / reverse-DCF / signals / 5-10y projection",
   "awaiting ticker input _",
 ];

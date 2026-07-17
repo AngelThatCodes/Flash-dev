@@ -23,16 +23,16 @@ New ideas go under 💡 INBOX first, then get promoted into the backlog once des
 ## 🔨 BACKLOG
 
 ### 1. Real market data feed (Polygon.io)
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
 Notes: End-of-day OHLCV via Polygon free tier (5 calls/min). Server route `/api/market/[ticker]`.
 Replaces agent-estimated prices, volume, and volatility with real data.
 
 ### 2. True realized volatility engine
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
 Notes: stdev of daily log returns × sqrt(252), rolling windows. Feeds the 3D matrix
 with exchange-accurate values for both DAY and MONTH granularity.
 
