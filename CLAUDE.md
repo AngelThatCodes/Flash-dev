@@ -9,7 +9,7 @@ Howard — MS Finance (Quant concentration) student, building FLASH both as a
 personal trading research tool and a portfolio project for trading-desk recruiting.
 
 ## What the prototype already does
-- Terminal-style UI: dark (#0A0E12), amber (#FFB300) accents, IBM Plex Mono, blinking cursor
+- Terminal-style UI: black (#040807) with a dark-teal wave backdrop, teal (#19C6AC) accents, IBM Plex Mono, blinking cursor. (Re-themed Jul 2026 from the prototype's amber; `C.amber` in lib/theme.ts now holds the teal accent value.)
 - Ticker input → calls Claude API with web search → returns structured JSON analysis
 - Panels: price header, stat grid (52w high/low, ATH, mkt cap, P/E, revenue),
   52-week range position bar, 5-year price history chart (recharts),

@@ -1,16 +1,17 @@
-/* FLASH terminal palette — do not drift toward a generic dashboard look */
+/* FLASH terminal palette — black + deep teal, flowing-wave backdrop.
+   Keep the terminal feel: mono font, hard panel edges, dim muted labels. */
 export const C = {
-  bg: "#0A0E12",
-  panel: "#10161D",
-  panelSoft: "#0D1319",
-  border: "#1E2933",
-  amber: "#FFB300",
-  amberDim: "#8A6400",
+  bg: "#040807",
+  panel: "#0A1412",
+  panelSoft: "#081210",
+  border: "#16332E",
+  amber: "#19C6AC", // primary accent (teal — key name kept to avoid churn)
+  amberDim: "#0B5F52",
   green: "#2EDB8A",
   red: "#FF4D5E",
-  text: "#D8E0E8",
-  muted: "#66788A",
-  grid: "#16202B",
+  text: "#D9E6E2",
+  muted: "#5F7A73",
+  grid: "#0E211D",
 };
 
 export const MONO =

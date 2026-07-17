@@ -8,7 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: #0A0E12;
+  background: #040807;
 }
 
 @keyframes blink {
@@ -22,7 +22,7 @@ body {
 }
 
 input:focus {
-  outline: 1px solid #FFB300;
+  outline: 1px solid #19C6AC;
 }
 
 @media (prefers-reduced-motion: reduce) {

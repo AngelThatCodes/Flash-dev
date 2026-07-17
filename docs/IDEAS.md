@@ -77,6 +77,14 @@ around earnings; agent should mention it in the trade plan.
 - [ ] Integrated
 Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
 
+### 10. Black + teal wave theme
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
+Notes: Page-wide restyle to match the owner's reference: near-black base with
+layered dark-teal wave bands (fixed SVG backdrop), teal accent replacing amber
+across all chrome. Green/red signal colors and the 3D vol colormap unchanged.
+
 ### 9. Signal glow background
 - [x] Designed
 - [x] Coded

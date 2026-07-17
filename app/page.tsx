@@ -14,6 +14,7 @@ import { Valuation } from "@/components/Valuation";
 import { Projections } from "@/components/Projections";
 import { StudiesBar, type VolMode } from "@/components/StudiesBar";
 import { PanelTitle } from "@/components/ui";
+import { Waves } from "@/components/Waves";
 
 export default function Flash() {
   const [ticker, setTicker] = useState("");
@@ -103,6 +104,7 @@ export default function Flash() {
         position: "relative",
       }}
     >
+      <Waves />
       <div
         style={{
           position: "fixed",
