@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { C, MONO, fmt } from "@/lib/theme";
 import type { Analysis, MarketData } from "@/lib/types";
+import { extractAnalysis, normalizeAnalysis } from "@/lib/normalize";
 import { Terminal } from "@/components/Terminal";
 import { StatGrid } from "@/components/StatGrid";
 import { RangeBar } from "@/components/RangeBar";
@@ -18,6 +19,14 @@ import { StudiesBar, type VolMode, type Section } from "@/components/StudiesBar"
 import { Panel } from "@/components/Panel";
 import { Chip, Stat } from "@/components/ui";
 import { Waves } from "@/components/Waves";
+
+function AgentPending({ what }: { what: string }) {
+  return (
+    <div style={{ fontSize: 12, color: C.amber, animation: "pulse 1.4s ease infinite", padding: "6px 0" }}>
+      :: agent {what}…
+    </div>
+  );
+}
 
 const SECTIONS: Section[] = [
   { id: "overview", label: "OVERVIEW" },
@@ -35,9 +44,41 @@ export default function Flash() {
   const [ticker, setTicker] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [d, setD] = useState<Analysis | null>(null);
   const [m, setM] = useState<MarketData | null>(null);
+  const [agentPartial, setAgentPartial] = useState<Partial<Analysis> | null>(null);
   const [volMode, setVolMode] = useState<VolMode>("day");
+
+  // merged view: real market facts override anything the agent produced.
+  // agentPartial grows as the stream arrives, so this re-merges progressively.
+  const d: Analysis | null = useMemo(() => {
+    if (!m) return null;
+    const a = normalizeAnalysis(agentPartial || {}, m.ticker);
+    return {
+      ...a,
+      currentPrice: m.currentPrice,
+      priceAsOf: `${m.asOf} close`,
+      week52High: m.week52High,
+      week52Low: m.week52Low,
+      allTimeHigh: Math.max(a.allTimeHigh || 0, m.high2y),
+      history: m.history,
+      avgVolume: m.avgVolume,
+      latestVolume: m.latestVolume,
+      maxVolume: m.maxVolume,
+      volumeSeries: m.volumeSeries,
+      volDaily: m.volDaily,
+      volMonthly: m.volMonthly,
+    };
+  }, [m, agentPartial]);
+
+  // which agent-driven panels have streamed in yet
+  const has = {
+    rec: agentPartial?.recommendation !== undefined,
+    plan: agentPartial?.entryPrice !== undefined,
+    valuation: agentPartial?.intrinsicValue !== undefined,
+    fundamentals: agentPartial?.fundamentals !== undefined,
+    news: (agentPartial?.news?.length ?? 0) > 0,
+    projections: agentPartial?.projections?.fiveYear !== undefined,
+  };
 
   // workspace state: which panels are minimized. Focus = expand one, park the rest.
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -62,46 +103,53 @@ export default function Flash() {
     if (!t || loading) return;
     setLoading(true);
     setError(null);
-    setD(null);
     setM(null);
+    setAgentPartial(null);
     try {
-      // real market facts first — fast, and fails cheap on a bad ticker
-      const mRes = await fetch(`/api/market/${encodeURIComponent(t)}`);
-      const mBody = await mRes.json();
-      if (!mRes.ok) throw new Error(mBody.error || "Market data fetch failed");
-      const mkt = mBody as MarketData;
-
-      // then the agent for judgment: valuation, signal, projections, news
-      const aRes = await fetch("/api/analyze", {
+      // Phase 2: both requests fire in parallel. The server dedupes the
+      // Polygon call, and the agent starts working immediately.
+      const marketP = (async () => {
+        const r = await fetch(`/api/market/${encodeURIComponent(t)}`);
+        const b = await r.json();
+        if (!r.ok) throw new Error(b.error || "Market data fetch failed");
+        return b as MarketData;
+      })();
+      const analyzeP = fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ticker: t }),
       });
-      const aBody = await aRes.json();
-      if (!aRes.ok) throw new Error(aBody.error || "Analysis failed. Try again.");
-      const a = aBody as Analysis;
 
-      // real data overrides anything the agent estimated
+      // market facts land first — the board opens with charts immediately
+      const mkt = await marketP;
       setM(mkt);
-      setD({
-        ...a,
-        currentPrice: mkt.currentPrice,
-        priceAsOf: `${mkt.asOf} close`,
-        week52High: mkt.week52High,
-        week52Low: mkt.week52Low,
-        allTimeHigh: Math.max(a.allTimeHigh || 0, mkt.high2y),
-        history: mkt.history,
-        avgVolume: mkt.avgVolume,
-        latestVolume: mkt.latestVolume,
-        maxVolume: mkt.maxVolume,
-        volumeSeries: mkt.volumeSeries,
-        volDaily: mkt.volDaily,
-        volMonthly: mkt.volMonthly,
-      });
-      setCollapsed({}); // fresh run opens the full board
+      setCollapsed({});
+      setLoading(false);
+
+      // then stream the agent's JSON, re-parsing as it grows
+      const aRes = await analyzeP;
+      if (aRes.headers.get("content-type")?.includes("application/json")) {
+        const b = await aRes.json();
+        throw new Error(b.error || "Analysis failed. Try again.");
+      }
+      if (!aRes.ok || !aRes.body) throw new Error("Analysis failed. Try again.");
+      const reader = aRes.body.getReader();
+      const dec = new TextDecoder();
+      let acc = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += dec.decode(value, { stream: true });
+        const partial = extractAnalysis(acc);
+        if (partial) setAgentPartial(partial);
+      }
+      const final = extractAnalysis(acc);
+      if (!final || final.recommendation === undefined) {
+        throw new Error("Agent returned no parseable data — run again");
+      }
+      setAgentPartial(final);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed. Try again.");
-    } finally {
       setLoading(false);
     }
   };
@@ -110,11 +158,11 @@ export default function Flash() {
   const recColor = rec === "LONG" ? C.green : rec === "SHORT" ? C.red : C.amber;
   const dayChange = m ? ((m.currentPrice - m.prevClose) / m.prevClose) * 100 : 0;
 
-  // signal glow: dim beam of green (LONG) or red (SHORT) over the black bg
+  // signal glow: dim beam of green (LONG) or red (SHORT) once the call streams in
   const glowTint =
-    d && !loading && rec === "LONG"
+    has.rec && rec === "LONG"
       ? "rgba(46, 219, 138, 0.20)"
-      : d && !loading && rec === "SHORT"
+      : has.rec && rec === "SHORT"
         ? "rgba(255, 77, 94, 0.17)"
         : null;
 
@@ -222,18 +270,19 @@ export default function Flash() {
               </div>
               <div
                 style={{
-                  border: `2px solid ${recColor}`,
-                  color: recColor,
+                  border: `2px solid ${has.rec ? recColor : C.border}`,
+                  color: has.rec ? recColor : C.muted,
                   padding: "10px 20px",
                   fontSize: 18,
                   fontWeight: 700,
                   letterSpacing: "0.2em",
                   textAlign: "center",
+                  animation: has.rec ? "none" : "pulse 1.4s ease infinite",
                 }}
               >
-                {rec}
+                {has.rec ? rec : "ANALYZING"}
                 <div style={{ fontSize: 10, letterSpacing: "0.14em", color: C.muted, marginTop: 4 }}>
-                  CONVICTION: {d.conviction}
+                  {has.rec ? `CONVICTION: ${d.conviction}` : "AGENT RUNNING…"}
                 </div>
               </div>
             </div>
@@ -263,11 +312,11 @@ export default function Flash() {
             </Panel>
 
             <Panel title="News" {...panelProps("news")}>
-              <News d={d} />
+              {has.news ? <News d={d} /> : <AgentPending what="scanning headlines" />}
             </Panel>
 
             <Panel title="Fundamentals — key metrics" {...panelProps("fundamentals")}>
-              <Fundamentals d={d} />
+              {has.fundamentals ? <Fundamentals d={d} /> : <AgentPending what="pulling key metrics" />}
             </Panel>
 
             <Panel
@@ -331,16 +380,19 @@ export default function Flash() {
               )}
             </Panel>
 
-            <Panel title={`Trade plan — ${rec.toLowerCase()} setup`} {...panelProps("plan")}>
-              <TradePlan d={d} />
+            <Panel
+              title={`Trade plan${has.rec ? ` — ${rec.toLowerCase()} setup` : ""}`}
+              {...panelProps("plan")}
+            >
+              {has.plan ? <TradePlan d={d} /> : <AgentPending what="sizing entry / target / stop" />}
             </Panel>
 
             <Panel title="Valuation — reverse DCF" {...panelProps("valuation")}>
-              <Valuation d={d} />
+              {has.valuation ? <Valuation d={d} /> : <AgentPending what="running reverse DCF" />}
             </Panel>
 
             <Panel title="Price projection — 5 & 10 year scenarios" {...panelProps("projections")}>
-              <Projections d={d} />
+              {has.projections ? <Projections d={d} /> : <AgentPending what="building scenarios" />}
             </Panel>
 
             {/* disclaimer */}

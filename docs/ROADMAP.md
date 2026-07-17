@@ -18,10 +18,10 @@ commit as the feature it describes.
 - [x] Price history chart uses real closes (upgrade from 8 points to full daily series)
 
 ## Phase 2 — Smarter agent
-- [ ] `/api/analyze` route: send REAL computed stats to Claude → agent focuses on
+- [x] `/api/analyze` route: send REAL computed stats to Claude → agent focuses on
       interpretation (DCF, signals, projections) instead of data gathering
-- [ ] Faster runs: data fetch and agent call in parallel
-- [ ] Streaming response so panels populate progressively
+- [x] Faster runs: data fetch and agent call in parallel
+- [x] Streaming response so panels populate progressively
 
 ## Phase 3 — Persistence & track record
 - [ ] Watchlist storage (Vercel KV or SQLite via Prisma)

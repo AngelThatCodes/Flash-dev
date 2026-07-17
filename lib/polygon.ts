@@ -1,20 +1,16 @@
 import type { DailyBar } from "./types";
 
 /* Server-side only. Polygon.io free tier: end-of-day OHLCV, 5 calls/min.
-   One aggregates call returns the full 2-year window; results are cached
-   24h per ticker so repeat RUNs never touch the rate limit. */
+   The cache stores the in-flight PROMISE, so parallel callers (the market
+   route and the analyze route racing each other) share one Polygon call. */
 
-type CacheEntry = { bars: DailyBar[]; fetchedAt: number };
+type CacheEntry = { promise: Promise<DailyBar[]>; fetchedAt: number };
 const cache = new Map<string, CacheEntry>();
 const TTL_MS = 24 * 60 * 60 * 1000;
 
 type PolygonAgg = { t: number; o: number; h: number; l: number; c: number; v: number };
 
-export async function fetchDailyBars(ticker: string): Promise<DailyBar[]> {
-  const key = ticker.toUpperCase();
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.fetchedAt < TTL_MS) return hit.bars;
-
+async function fetchFromPolygon(key: string): Promise<DailyBar[]> {
   const apiKey = process.env.POLYGON_API_KEY;
   if (!apiKey || apiKey === "...") {
     throw new Error("POLYGON_API_KEY is not set — add it to .env.local");
@@ -39,7 +35,7 @@ export async function fetchDailyBars(ticker: string): Promise<DailyBar[]> {
   const results: PolygonAgg[] = data.results || [];
   if (!results.length) throw new Error(`No price data for "${key}" — is the ticker right?`);
 
-  const bars: DailyBar[] = results.map((r) => ({
+  return results.map((r) => ({
     date: new Date(r.t).toISOString().slice(0, 10),
     open: r.o,
     high: r.h,
@@ -47,7 +43,17 @@ export async function fetchDailyBars(ticker: string): Promise<DailyBar[]> {
     close: r.c,
     volume: r.v,
   }));
+}
 
-  cache.set(key, { bars, fetchedAt: Date.now() });
-  return bars;
+export function fetchDailyBars(ticker: string): Promise<DailyBar[]> {
+  const key = ticker.toUpperCase();
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.fetchedAt < TTL_MS) return hit.promise;
+
+  const promise = fetchFromPolygon(key).catch((e) => {
+    cache.delete(key); // failed fetches are not cached
+    throw e;
+  });
+  cache.set(key, { promise, fetchedAt: Date.now() });
+  return promise;
 }
