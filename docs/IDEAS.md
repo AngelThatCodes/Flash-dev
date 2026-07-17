@@ -1,0 +1,107 @@
+# FLASH — Idea Backlog
+
+How to use this file: every idea gets three checkboxes.
+- **Designed** — the idea is thought through (what it does, where it lives in the UI)
+- **Coded** — it works in a branch or locally
+- **Integrated** — merged, deployed, and live on the platform
+
+When all three are checked, move the idea to the ✅ SHIPPED section at the bottom.
+New ideas go under 💡 INBOX first, then get promoted into the backlog once designed.
+
+---
+
+## 💡 INBOX (raw ideas — capture first, organize later)
+
+- Compare mode: two tickers side by side
+- Sector heat view: run the agent across a whole sector
+- Alerts when price crosses entry/target/stop levels
+- Export analysis to PDF (one-pager for a stock pitch)
+- Dark/light print stylesheet for sharing screenshots
+
+---
+
+## 🔨 BACKLOG
+
+### 1. Real market data feed (Polygon.io)
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: End-of-day OHLCV via Polygon free tier (5 calls/min). Server route `/api/market/[ticker]`.
+Replaces agent-estimated prices, volume, and volatility with real data.
+
+### 2. True realized volatility engine
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: stdev of daily log returns × sqrt(252), rolling windows. Feeds the 3D matrix
+with exchange-accurate values for both DAY and MONTH granularity.
+
+### 3. Candlestick chart + MACD/RSI overlays
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Match the Dashtera reference — candles with volume underneath, MACD (12,26,9)
+and RSI panels. Consider lightweight-charts (TradingView OSS) over recharts for this.
+
+### 4. Watchlist with persistence
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Save analyzed tickers + the agent's call at the time. Table view: ticker,
+call, entry, current price, P&L since call. This becomes a track record.
+
+### 5. Saved analysis history
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Every RUN stores the full JSON payload with a timestamp. Lets you re-open
+past reads and grade the agent's accuracy over time.
+
+### 6. Deploy to Vercel with custom domain
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Public URL for the portfolio / resume. Env vars for POLYGON_API_KEY and
+ANTHROPIC_API_KEY set in Vercel dashboard.
+
+### 7. Earnings calendar awareness
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Flag when earnings are within N days — vol matrix should visibly spike
+around earnings; agent should mention it in the trade plan.
+
+### 8. Multi-timeframe range bars
+- [ ] Designed
+- [ ] Coded
+- [ ] Integrated
+Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
+
+---
+
+## ✅ SHIPPED (prototype phase, in Claude.ai artifact)
+
+### Terminal UI + command-line ticker input
+- [x] Designed
+- [x] Coded
+- [x] Integrated
+
+### AI agent analysis (price, stats, reverse DCF, LONG/SHORT/HOLD, 5/10-yr projections)
+- [x] Designed
+- [x] Coded
+- [x] Integrated
+
+### Volume study (monthly bars, avg line, ATH + avg volume gauges)
+- [x] Designed
+- [x] Coded
+- [x] Integrated
+
+### 3D volatility bar matrix (drag/zoom, DAY/MONTH toggle, hover readings)
+- [x] Designed
+- [x] Coded
+- [x] Integrated
+
+### STUDIES settings bar (toggle panels on/off)
+- [x] Designed
+- [x] Coded
+- [x] Integrated
