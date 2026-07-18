@@ -44,16 +44,16 @@ Notes: Match the Dashtera reference — candles with volume underneath, MACD (12
 and RSI panels. Consider lightweight-charts (TradingView OSS) over recharts for this.
 
 ### 4. Watchlist with persistence
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
 Notes: Save analyzed tickers + the agent's call at the time. Table view: ticker,
 call, entry, current price, P&L since call. This becomes a track record.
 
 ### 5. Saved analysis history
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
 Notes: Every RUN stores the full JSON payload with a timestamp. Lets you re-open
 past reads and grade the agent's accuracy over time.
 

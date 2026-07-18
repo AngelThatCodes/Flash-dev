@@ -24,9 +24,9 @@ commit as the feature it describes.
 - [x] Streaming response so panels populate progressively
 
 ## Phase 3 — Persistence & track record
-- [ ] Watchlist storage (Vercel KV or SQLite via Prisma)
-- [ ] Saved analysis history with timestamps
-- [ ] P&L-since-call column (grades the agent's past recommendations)
+- [x] Watchlist storage (SQLite via better-sqlite3 — lib/db.ts is the storage contract; swap backend for Vercel in Phase 5)
+- [x] Saved analysis history with timestamps
+- [x] P&L-since-call column (grades the agent's past recommendations)
 
 ## Phase 4 — Pro charting
 - [ ] Candlestick chart (lightweight-charts) with volume histogram

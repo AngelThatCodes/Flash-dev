@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { C, MONO, fmt } from "@/lib/theme";
 import type { Analysis, MarketData } from "@/lib/types";
 import { extractAnalysis, normalizeAnalysis } from "@/lib/normalize";
@@ -19,6 +19,8 @@ import { StudiesBar, type VolMode, type Section } from "@/components/StudiesBar"
 import { Panel } from "@/components/Panel";
 import { Chip, Stat } from "@/components/ui";
 import { Waves } from "@/components/Waves";
+import { Watchlist, type WatchApiRow } from "@/components/Watchlist";
+import { History, type HistoryApiRow } from "@/components/History";
 
 function AgentPending({ what }: { what: string }) {
   return (
@@ -38,6 +40,7 @@ const SECTIONS: Section[] = [
   { id: "plan", label: "TRADE PLAN" },
   { id: "valuation", label: "VALUATION" },
   { id: "projections", label: "PROJECTIONS" },
+  { id: "history", label: "HISTORY" },
 ];
 
 export default function Flash() {
@@ -47,6 +50,64 @@ export default function Flash() {
   const [m, setM] = useState<MarketData | null>(null);
   const [agentPartial, setAgentPartial] = useState<Partial<Analysis> | null>(null);
   const [volMode, setVolMode] = useState<VolMode>("day");
+
+  // Phase 3: persistence & track record
+  const [watchRows, setWatchRows] = useState<WatchApiRow[]>([]);
+  const [historyRows, setHistoryRows] = useState<HistoryApiRow[]>([]);
+  const [savedView, setSavedView] = useState<{ id: number; createdAt: string } | null>(null);
+  const [lastSavedId, setLastSavedId] = useState<number | null>(null);
+
+  const refreshWatch = useCallback(async () => {
+    try {
+      const r = await fetch("/api/watchlist");
+      if (r.ok) setWatchRows(await r.json());
+    } catch {
+      /* watchlist is non-critical — leave stale */
+    }
+  }, []);
+  useEffect(() => {
+    refreshWatch();
+  }, [refreshWatch]);
+
+  const refreshHistory = useCallback(async (t: string, current: number) => {
+    try {
+      const r = await fetch(`/api/history?ticker=${encodeURIComponent(t)}&current=${current}`);
+      if (r.ok) setHistoryRows(await r.json());
+    } catch {
+      /* non-critical */
+    }
+  }, []);
+
+  // re-open a saved read exactly as it was, instantly and for free
+  const loadSavedById = useCallback(
+    async (id: number) => {
+      try {
+        const r = await fetch(`/api/history/${id}`);
+        if (!r.ok) return;
+        const row = await r.json();
+        setError(null);
+        setLoading(false);
+        setTicker(row.ticker);
+        setM(row.payload.market);
+        setAgentPartial(row.payload.analysis);
+        setSavedView({ id: row.id, createdAt: row.createdAt });
+        setCollapsed({});
+        refreshHistory(row.ticker, row.payload.market.currentPrice);
+      } catch {
+        /* leave current view */
+      }
+    },
+    [refreshHistory]
+  );
+
+  const goHome = () => {
+    setM(null);
+    setAgentPartial(null);
+    setSavedView(null);
+    setError(null);
+    setHistoryRows([]);
+    refreshWatch();
+  };
 
   // merged view: real market facts override anything the agent produced.
   // agentPartial grows as the stream arrives, so this re-merges progressively.
@@ -105,6 +166,8 @@ export default function Flash() {
     setError(null);
     setM(null);
     setAgentPartial(null);
+    setSavedView(null);
+    setHistoryRows([]);
     try {
       // Phase 2: both requests fire in parallel. The server dedupes the
       // Polygon call, and the agent starts working immediately.
@@ -125,6 +188,7 @@ export default function Flash() {
       setM(mkt);
       setCollapsed({});
       setLoading(false);
+      refreshHistory(t, mkt.currentPrice); // past reads visible while agent streams
 
       // then stream the agent's JSON, re-parsing as it grows
       const aRes = await analyzeP;
@@ -148,6 +212,23 @@ export default function Flash() {
         throw new Error("Agent returned no parseable data — run again");
       }
       setAgentPartial(final);
+
+      // Phase 3: every completed run joins the track record automatically
+      try {
+        const saveRes = await fetch("/api/history", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ market: mkt, analysis: final }),
+        });
+        if (saveRes.ok) {
+          const { id } = await saveRes.json();
+          setLastSavedId(id);
+          refreshHistory(t, mkt.currentPrice);
+          refreshWatch();
+        }
+      } catch {
+        /* saving is best-effort — the run itself already succeeded */
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Analysis failed. Try again.");
       setLoading(false);
@@ -230,9 +311,79 @@ export default function Flash() {
           idle={!d && !loading && !error}
         />
 
+        {/* home: the track record lives on the idle screen */}
+        {!d && !loading && (
+          <div style={{ marginTop: 26, background: C.panel, border: `1px solid ${C.border}`, padding: "14px 18px" }}>
+            <div
+              style={{
+                fontSize: 11,
+                letterSpacing: "0.16em",
+                color: C.amber,
+                textTransform: "uppercase",
+                marginBottom: 10,
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span style={{ width: 8, height: 8, background: C.amber, display: "inline-block" }} />
+              Watchlist — track record
+            </div>
+            <Watchlist
+              rows={watchRows}
+              onOpen={(row) => row.lastCall && loadSavedById(row.lastCall.id)}
+              onRemove={async (t) => {
+                await fetch(`/api/watchlist/${encodeURIComponent(t)}`, { method: "DELETE" });
+                refreshWatch();
+              }}
+            />
+          </div>
+        )}
+
         {/* ================= workspace ================= */}
         {d && !loading && (
           <div style={{ marginTop: 22, display: "flex", flexDirection: "column", gap: 12 }}>
+            {/* board controls: saved-read banner + watch / home */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 8,
+              }}
+            >
+              <div style={{ fontSize: 11, color: savedView ? C.amber : C.muted, letterSpacing: "0.08em" }}>
+                {savedView
+                  ? `:: SAVED READ · ${savedView.createdAt.slice(0, 16).replace("T", " ")} — prices as of then · RUN to refresh`
+                  : ":: LIVE READ — saved to history"}
+              </div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <Chip
+                  on={watchRows.some((w) => w.ticker === d.ticker)}
+                  onClick={async () => {
+                    const watching = watchRows.some((w) => w.ticker === d.ticker);
+                    await fetch(
+                      watching ? `/api/watchlist/${encodeURIComponent(d.ticker)}` : "/api/watchlist",
+                      watching
+                        ? { method: "DELETE" }
+                        : {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ ticker: d.ticker }),
+                          }
+                    );
+                    refreshWatch();
+                  }}
+                >
+                  {watchRows.some((w) => w.ticker === d.ticker) ? "WATCHING ✓" : "+ WATCH"}
+                </Chip>
+                <Chip on={false} onClick={goHome}>
+                  ⌂ WATCHLIST
+                </Chip>
+              </div>
+            </div>
+
             {/* price strip — always visible above the board */}
             <div
               style={{
@@ -393,6 +544,14 @@ export default function Flash() {
 
             <Panel title="Price projection — 5 & 10 year scenarios" {...panelProps("projections")}>
               {has.projections ? <Projections d={d} /> : <AgentPending what="building scenarios" />}
+            </Panel>
+
+            <Panel title={`History — past reads on ${d.ticker}`} {...panelProps("history")}>
+              <History
+                rows={historyRows}
+                activeId={savedView?.id ?? lastSavedId}
+                onOpen={loadSavedById}
+              />
             </Panel>
 
             {/* disclaimer */}
