@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   if (!body?.market?.ticker || !body.market.currentPrice || !body.analysis) {
     return NextResponse.json({ error: "Missing market or analysis payload" }, { status: 400 });
   }
-  const id = saveAnalysis(body);
+  const id = await saveAnalysis(body);
   return NextResponse.json({ id });
 }
 
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   if (!/^[A-Za-z.\-]{1,6}$/.test(ticker)) {
     return NextResponse.json({ error: "Invalid ticker" }, { status: 400 });
   }
-  const rows = listAnalyses(ticker).map((m) => ({
+  const rows = (await listAnalyses(ticker)).map((m) => ({
     ...m,
     pnlPct: current ? pnlSinceCall(m.recommendation, m.priceAtCall, current) : null,
   }));

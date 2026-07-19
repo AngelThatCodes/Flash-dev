@@ -36,5 +36,5 @@ commit as the feature it describes.
 ## Phase 5 — Ship it
 - [ ] Deploy to Vercel
 - [ ] Custom domain
-- [ ] README with screenshots for the GitHub repo (recruiter-facing)
-- [ ] Disclaimer page / footer on all routes
+- [x] README with screenshots for the GitHub repo (recruiter-facing)
+- [x] Disclaimer page / footer on all routes

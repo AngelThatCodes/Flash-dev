@@ -7,7 +7,7 @@ import { fetchDailyBars } from "@/lib/polygon";
    the rate limit just shows a null price rather than failing the list. */
 
 export async function GET() {
-  const rows = listWatch();
+  const rows = await listWatch();
   const out = [];
   for (const row of rows) {
     let current: number | null = null;
@@ -39,6 +39,6 @@ export async function POST(req: NextRequest) {
   if (typeof ticker !== "string" || !/^[A-Za-z.\-]{1,6}$/.test(ticker.trim())) {
     return NextResponse.json({ error: "Invalid ticker" }, { status: 400 });
   }
-  addWatch(ticker.trim());
+  await addWatch(ticker.trim());
   return NextResponse.json({ ok: true });
 }

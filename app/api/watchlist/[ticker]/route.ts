@@ -6,6 +6,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: { ticker: 
   if (!/^[A-Za-z.\-]{1,6}$/.test(ticker)) {
     return NextResponse.json({ error: "Invalid ticker" }, { status: 400 });
   }
-  removeWatch(ticker);
+  await removeWatch(ticker);
   return NextResponse.json({ ok: true });
 }
