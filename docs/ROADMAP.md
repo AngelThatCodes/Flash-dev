@@ -34,7 +34,7 @@ commit as the feature it describes.
 - [ ] Earnings-date flags on charts and in trade plan
 
 ## Phase 5 — Ship it
-- [ ] Deploy to Vercel
+- [x] Deploy to Vercel (live: https://flash-flash-dev.vercel.app)
 - [ ] Custom domain
 - [x] README with screenshots for the GitHub repo (recruiter-facing)
 - [x] Disclaimer page / footer on all routes
