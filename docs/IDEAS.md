@@ -49,21 +49,21 @@ Old saved reads without OHLCV bars fall back to the Phase-1 line chart.
 ### 4. Watchlist with persistence
 - [x] Designed
 - [x] Coded
-- [ ] Integrated (deployed read-only; writes land when Neon Postgres is attached)
+- [x] Integrated (live — Neon Postgres attached, local track record seeded)
 Notes: Save analyzed tickers + the agent's call at the time. Table view: ticker,
 call, entry, current price, P&L since call. This becomes a track record.
 
 ### 5. Saved analysis history
 - [x] Designed
 - [x] Coded
-- [ ] Integrated (deployed read-only; writes land when Neon Postgres is attached)
+- [x] Integrated (live — Neon Postgres attached, local track record seeded)
 Notes: Every RUN stores the full JSON payload with a timestamp. Lets you re-open
 past reads and grade the agent's accuracy over time.
 
 ### 6. Deploy to Vercel with custom domain
 - [x] Designed
 - [x] Coded
-- [ ] Integrated (live at flash-flash-dev.vercel.app; custom domain + Neon DB pending)
+- [ ] Integrated (live at flash-flash-dev.vercel.app with Neon DB; custom domain pending)
 Notes: Public URL for the portfolio / resume. Env vars set via CLI; deployment
 protection relaxed to previews-only so production is public.
 
