@@ -121,6 +121,7 @@ export function computeMarketData(ticker: string, bars: DailyBar[]): MarketData 
     week52High: Math.max(...yearBars.map((b) => b.high)),
     week52Low: Math.min(...yearBars.map((b) => b.low)),
     high2y: Math.max(...bars.map((b) => b.high)),
+    bars,
     history: priceHistory(bars),
     avgVolume: Math.round(toM(yearVolumes.reduce((a, b) => a + b, 0) / yearVolumes.length) * 10) / 10,
     latestVolume: Math.round(toM(latest.volume) * 10) / 10,

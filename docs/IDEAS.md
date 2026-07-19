@@ -37,11 +37,14 @@ Notes: stdev of daily log returns × sqrt(252), rolling windows. Feeds the 3D ma
 with exchange-accurate values for both DAY and MONTH granularity.
 
 ### 3. Candlestick chart + MACD/RSI overlays
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending Vercel deploy — Phase 5)
 Notes: Match the Dashtera reference — candles with volume underneath, MACD (12,26,9)
 and RSI panels. Consider lightweight-charts (TradingView OSS) over recharts for this.
+Shipped with lightweight-charts v5 panes. Per owner: indicators are OPT-IN study
+chips on the chart panel (VWAP / MACD / RSI); VWAP (rolling 20-session) defaults on.
+Old saved reads without OHLCV bars fall back to the Phase-1 line chart.
 
 ### 4. Watchlist with persistence
 - [x] Designed

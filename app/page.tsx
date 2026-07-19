@@ -8,6 +8,7 @@ import { Terminal } from "@/components/Terminal";
 import { StatGrid } from "@/components/StatGrid";
 import { RangeBar } from "@/components/RangeBar";
 import { PriceChart } from "@/components/PriceChart";
+import { CandleChart, type ChartStudies } from "@/components/CandleChart";
 import { VolumeStudy } from "@/components/VolumeStudy";
 import { Vol3D } from "@/components/Vol3D";
 import { TradePlan } from "@/components/TradePlan";
@@ -50,6 +51,14 @@ export default function Flash() {
   const [m, setM] = useState<MarketData | null>(null);
   const [agentPartial, setAgentPartial] = useState<Partial<Analysis> | null>(null);
   const [volMode, setVolMode] = useState<VolMode>("day");
+  // opt-in chart studies — investor composes their own chart. VWAP defaults on.
+  const [chartStudies, setChartStudies] = useState<ChartStudies>({
+    vwap: true,
+    macd: false,
+    rsi: false,
+  });
+  const toggleStudy = (k: keyof ChartStudies) =>
+    setChartStudies((s) => ({ ...s, [k]: !s[k] }));
 
   // Phase 3: persistence & track record
   const [watchRows, setWatchRows] = useState<WatchApiRow[]>([]);
@@ -471,10 +480,51 @@ export default function Flash() {
             </Panel>
 
             <Panel
-              title={`Price history — ${d.history.length > 40 ? "2 years · daily closes" : "5 years"}`}
+              title={
+                m?.bars?.length
+                  ? "Price chart — 2 years · daily candles"
+                  : `Price history — ${d.history.length > 40 ? "2 years · daily closes" : "5 years"}`
+              }
               {...panelProps("chart")}
+              extra={
+                m?.bars?.length ? (
+                  <span
+                    style={{ display: "flex", alignItems: "center", gap: 6 }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span style={{ fontSize: 10, letterSpacing: "0.12em", color: C.muted }}>
+                      STUDIES:
+                    </span>
+                    <Chip on={chartStudies.vwap} onClick={() => toggleStudy("vwap")}>
+                      VWAP
+                    </Chip>
+                    <Chip on={chartStudies.macd} onClick={() => toggleStudy("macd")}>
+                      MACD
+                    </Chip>
+                    <Chip on={chartStudies.rsi} onClick={() => toggleStudy("rsi")}>
+                      RSI
+                    </Chip>
+                  </span>
+                ) : undefined
+              }
             >
-              <PriceChart d={d} />
+              {m?.bars?.length ? (
+                <>
+                  <CandleChart
+                    bars={m.bars}
+                    studies={chartStudies}
+                    intrinsic={d.intrinsicValue}
+                    week52High={d.week52High}
+                    week52Low={d.week52Low}
+                  />
+                  <div style={{ fontSize: 10, color: C.muted, marginTop: 8 }}>
+                    :: VWAP = rolling 20-session volume-weighted average price · MACD (12,26,9) ·
+                    RSI (14, Wilder) — toggle studies above; candles up/down = session close vs open
+                  </div>
+                </>
+              ) : (
+                <PriceChart d={d} />
+              )}
             </Panel>
 
             <Panel title="Volume study (M shares)" {...panelProps("volume")}>

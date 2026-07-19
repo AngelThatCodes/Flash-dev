@@ -20,6 +20,7 @@ export type MarketData = {
   week52High: number;
   week52Low: number;
   high2y: number; // highest close in the 2y window (floor for ATH)
+  bars: DailyBar[]; // full 2y OHLCV — feeds the candlestick chart + studies
   history: HistoryPoint[]; // full daily closes
   avgVolume: number; // avg daily volume, past year (M shares)
   latestVolume: number; // most recent session (M shares)
