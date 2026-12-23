@@ -70,7 +70,7 @@ protection relaxed to previews-only so production is public.
 ### 7. Earnings calendar awareness
 - [x] Designed
 - [x] Coded
-- [ ] Integrated (merged; pending production deploy)
+- [x] Integrated (live at flash-flash-dev.vercel.app)
 Notes: Finnhub calendar feed. "E" flags on the candle chart (reported dates plus
 the next scheduled one), a trade-plan warning inside 21 days, the date on the 3D
 matrix hover, and the date in the agent's facts block. The free tier only reaches
@@ -85,7 +85,7 @@ Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
 ### 12. Predictive analysis section
 - [x] Designed
 - [x] Coded
-- [ ] Integrated (pending production deploy)
+- [x] Integrated (live at flash-flash-dev.vercel.app)
 Notes: PREDICTIVE tab, computed from real daily bars in lib/forecast.ts. 1W/1M/3M
 range cone (EWMA-filtered historical simulation, zero drift), odds of the trade
 plan's target vs stop, a signal test against the any-day baseline, and a
