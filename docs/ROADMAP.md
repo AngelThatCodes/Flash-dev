@@ -31,7 +31,7 @@ commit as the feature it describes.
 ## Phase 4 — Pro charting
 - [x] Candlestick chart (lightweight-charts) with volume histogram
 - [x] MACD (12,26,9) + RSI panels — shipped as opt-in chart studies (owner direction), plus VWAP (rolling 20-session, defaults on)
-- [ ] Earnings-date flags on charts and in trade plan
+- [x] Earnings-date flags on charts and in trade plan
 
 ## Phase 5 — Ship it
 - [x] Deploy to Vercel (live: https://flash-flash-dev.vercel.app)

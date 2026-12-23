@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchDailyBars } from "@/lib/polygon";
 import { computeMarketData } from "@/lib/compute";
+import { fetchEarnings } from "@/lib/earnings";
 import { streamAnalysis } from "@/lib/agent";
 
 export const maxDuration = 120; // agent runs with web search can take a while
@@ -21,9 +22,12 @@ export async function POST(req: NextRequest) {
   const t = ticker.trim().toUpperCase();
 
   try {
-    // same promise the /api/market route shares — one Polygon call per ticker
-    const bars = await fetchDailyBars(t);
-    const m = computeMarketData(t, bars);
+    // same promises the /api/market route shares — one upstream call per ticker
+    const [bars, earnings] = await Promise.all([
+      fetchDailyBars(t),
+      fetchEarnings(t).catch(() => undefined),
+    ]);
+    const m = { ...computeMarketData(t, bars), earnings };
 
     const upstream = await streamAnalysis(t, m);
     if (!upstream.ok || !upstream.body) {

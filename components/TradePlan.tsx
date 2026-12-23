@@ -5,11 +5,33 @@ import type { Analysis } from "@/lib/types";
 import { Stat } from "./ui";
 
 /* Bare content — rendered inside a workspace Panel */
-export function TradePlan({ d }: { d: Analysis }) {
+export function TradePlan({ d, nextEarnings }: { d: Analysis; nextEarnings?: string | null }) {
   const upside = ((d.targetPrice - d.currentPrice) / d.currentPrice) * 100;
+  const daysToEarnings = nextEarnings
+    ? Math.ceil((new Date(nextEarnings + "T00:00:00Z").getTime() - Date.now()) / 86400000)
+    : null;
 
   return (
     <div>
+      {daysToEarnings !== null && daysToEarnings >= 0 && daysToEarnings <= 21 && (
+        <div
+          style={{
+            border: `1px solid ${C.amber}`,
+            background: "rgba(25, 198, 172, 0.06)",
+            color: C.amber,
+            fontSize: 12,
+            padding: "8px 12px",
+            marginBottom: 12,
+            letterSpacing: "0.04em",
+          }}
+        >
+          ⚠ EARNINGS {nextEarnings} —{" "}
+          {daysToEarnings === 0
+            ? "today"
+            : `${daysToEarnings} day${daysToEarnings === 1 ? "" : "s"} out`}
+          {" "}(scheduled, may shift). Elevated gap risk around the print; size and stops accordingly.
+        </div>
+      )}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 14 }}>
         <Stat label="Entry" value={fmt(d.entryPrice)} />
         <Stat label="Target" value={fmt(d.targetPrice)} tone={upside >= 0 ? "up" : "down"} />

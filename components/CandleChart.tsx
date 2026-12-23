@@ -3,14 +3,17 @@
 import { useEffect, useRef } from "react";
 import {
   createChart,
+  createSeriesMarkers,
   CandlestickSeries,
   HistogramSeries,
   LineSeries,
   LineStyle,
   type IChartApi,
+  type SeriesMarker,
+  type Time,
 } from "lightweight-charts";
 import { C, MONO } from "@/lib/theme";
-import type { DailyBar } from "@/lib/types";
+import type { DailyBar, EarningsInfo } from "@/lib/types";
 import { macdSeries, rsiSeries, vwapSeries } from "@/lib/indicators";
 
 export type ChartStudies = { vwap: boolean; macd: boolean; rsi: boolean };
@@ -23,12 +26,14 @@ export function CandleChart({
   intrinsic,
   week52High,
   week52Low,
+  earnings,
 }: {
   bars: DailyBar[];
   studies: ChartStudies;
   intrinsic: number;
   week52High: number;
   week52Low: number;
+  earnings?: EarningsInfo;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -69,9 +74,59 @@ export function CandleChart({
       wickDownColor: C.red,
       borderVisible: false,
     });
-    candles.setData(
-      bars.map((b) => ({ time: b.date, open: b.open, high: b.high, low: b.low, close: b.close }))
-    );
+    // whitespace extension lets the upcoming earnings flag render beyond the last bar
+    const candleData: Parameters<typeof candles.setData>[0] = bars.map((b) => ({
+      time: b.date,
+      open: b.open,
+      high: b.high,
+      low: b.low,
+      close: b.close,
+    }));
+    const nextEarnings = earnings?.next;
+    if (nextEarnings && nextEarnings > bars[bars.length - 1].date) {
+      const cursor = new Date(bars[bars.length - 1].date + "T00:00:00Z");
+      const end = new Date(nextEarnings + "T00:00:00Z");
+      while (cursor < end) {
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+        const day = cursor.getUTCDay();
+        if (day !== 0 && day !== 6) candleData.push({ time: cursor.toISOString().slice(0, 10) });
+      }
+    }
+    candles.setData(candleData);
+
+    // earnings flags: past dates on record + the next scheduled date
+    const barDates = new Set(bars.map((b) => b.date));
+    const markers: SeriesMarker<Time>[] = (earnings?.dates || [])
+      .filter((d) => barDates.has(d))
+      .map((d) => ({
+        time: d as Time,
+        position: "belowBar" as const,
+        color: C.muted,
+        shape: "square" as const,
+        text: "E",
+        size: 0.6,
+      }));
+    if (nextEarnings && candleData.some((c) => c.time === nextEarnings)) {
+      // markers snap to the nearest bar that has data, so a future date needs its own point
+      const flag = chart.addSeries(LineSeries, {
+        color: "transparent",
+        lastValueVisible: false,
+        priceLineVisible: false,
+        crosshairMarkerVisible: false,
+      });
+      flag.setData([{ time: nextEarnings, value: bars[bars.length - 1].close }]);
+      createSeriesMarkers(flag, [
+        {
+          time: nextEarnings as Time,
+          position: "inBar",
+          color: C.amber,
+          shape: "square",
+          text: `E ${nextEarnings.slice(5)}`,
+          size: 0.8,
+        },
+      ]);
+    }
+    if (markers.length) createSeriesMarkers(candles, markers);
 
     const volume = chart.addSeries(HistogramSeries, {
       priceScaleId: "vol",
@@ -174,13 +229,16 @@ export function CandleChart({
       /* pane sizing is cosmetic — ignore if API shifts */
     }
 
-    chart.timeScale().fitContent();
+    // fitContent() anchors to the last candle, which would hide the future earnings flag
+    chart
+      .timeScale()
+      .setVisibleLogicalRange({ from: 0, to: candleData.length + (nextEarnings ? 16 : 3) });
 
     return () => {
       chart.remove();
       chartRef.current = null;
     };
-  }, [bars, studies.vwap, studies.macd, studies.rsi, intrinsic, week52High, week52Low]);
+  }, [bars, studies.vwap, studies.macd, studies.rsi, intrinsic, week52High, week52Low, earnings]);
 
   return <div ref={mountRef} style={{ width: "100%", height }} />;
 }

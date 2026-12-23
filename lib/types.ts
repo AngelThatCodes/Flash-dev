@@ -8,6 +8,12 @@ export type DailyBar = {
   volume: number;
 };
 
+/* Earnings dates from the calendar feed — past flags accumulate in the db */
+export type EarningsInfo = {
+  dates: string[]; // reported announcement dates on record (YYYY-MM-DD)
+  next: string | null; // next scheduled date — an estimate until the company confirms
+};
+
 /* FACTS computed server-side from real daily bars — never agent-estimated */
 export type MarketData = {
   ticker: string;
@@ -21,6 +27,7 @@ export type MarketData = {
   week52Low: number;
   high2y: number; // highest close in the 2y window (floor for ATH)
   bars: DailyBar[]; // full 2y OHLCV — feeds the candlestick chart + studies
+  earnings?: EarningsInfo; // absent when the calendar feed is unavailable
   history: HistoryPoint[]; // full daily closes
   avgVolume: number; // avg daily volume, past year (M shares)
   latestVolume: number; // most recent session (M shares)
@@ -38,7 +45,7 @@ export type Scenario = {
   revenueChangePct: number;
 };
 
-export type SeriesPoint = { p: string; v: number };
+export type SeriesPoint = { p: string; v: number; earnings?: string };
 
 export type HistoryPoint = { period: string; price: number };
 

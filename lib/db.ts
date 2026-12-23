@@ -53,6 +53,8 @@ type Driver = {
   addWatch(ticker: string): Promise<void>;
   removeWatch(ticker: string): Promise<void>;
   listWatch(): Promise<WatchRow[]>;
+  addEarningsDates(ticker: string, dates: string[]): Promise<void>;
+  listEarningsDates(ticker: string): Promise<string[]>;
 };
 
 /* ---------- SQLite driver (local dev) ---------- */
@@ -89,6 +91,11 @@ function sqliteDriver(): Driver {
       CREATE TABLE IF NOT EXISTS watchlist (
         ticker TEXT PRIMARY KEY,
         added_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS earnings_dates (
+        ticker TEXT NOT NULL,
+        date TEXT NOT NULL,
+        PRIMARY KEY (ticker, date)
       );
     `);
     g.__flashDb = db;
@@ -151,6 +158,17 @@ function sqliteDriver(): Driver {
         return { ticker: w.ticker, addedAt: w.added_at, lastCall: r ? rowToMeta(r) : null };
       });
     },
+    async addEarningsDates(ticker, dates) {
+      const ins = db.prepare(`INSERT OR IGNORE INTO earnings_dates (ticker, date) VALUES (?, ?)`);
+      for (const d of dates) ins.run(ticker.toUpperCase(), d);
+    },
+    async listEarningsDates(ticker) {
+      return (
+        db
+          .prepare(`SELECT date FROM earnings_dates WHERE ticker = ? ORDER BY date ASC`)
+          .all(ticker.toUpperCase()) as { date: string }[]
+      ).map((r) => r.date);
+    },
   };
 }
 
@@ -183,6 +201,12 @@ function neonDriver(url: string): Driver {
           CREATE TABLE IF NOT EXISTS watchlist (
             ticker TEXT PRIMARY KEY,
             added_at TEXT NOT NULL
+          )`;
+        await sql`
+          CREATE TABLE IF NOT EXISTS earnings_dates (
+            ticker TEXT NOT NULL,
+            date TEXT NOT NULL,
+            PRIMARY KEY (ticker, date)
           )`;
       })();
     }
@@ -246,6 +270,21 @@ function neonDriver(url: string): Driver {
       }
       return out;
     },
+    async addEarningsDates(ticker, dates) {
+      await ready();
+      for (const d of dates) {
+        await sql`
+          INSERT INTO earnings_dates (ticker, date)
+          VALUES (${ticker.toUpperCase()}, ${d})
+          ON CONFLICT (ticker, date) DO NOTHING`;
+      }
+    },
+    async listEarningsDates(ticker) {
+      await ready();
+      const rows = await sql`
+        SELECT date FROM earnings_dates WHERE ticker = ${ticker.toUpperCase()} ORDER BY date ASC`;
+      return rows.map((r) => (r as { date: string }).date);
+    },
   };
 }
 
@@ -266,3 +305,6 @@ export const getAnalysis = (id: number) => getDriver().getAnalysis(id);
 export const addWatch = (ticker: string) => getDriver().addWatch(ticker);
 export const removeWatch = (ticker: string) => getDriver().removeWatch(ticker);
 export const listWatch = () => getDriver().listWatch();
+export const addEarningsDates = (ticker: string, dates: string[]) =>
+  getDriver().addEarningsDates(ticker, dates);
+export const listEarningsDates = (ticker: string) => getDriver().listEarningsDates(ticker);

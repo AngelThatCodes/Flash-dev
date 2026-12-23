@@ -6,6 +6,10 @@ import type { DailyBar, HistoryPoint, MarketData, SeriesPoint } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/* "2026-06-22" -> "Jun 26", the label the MONTH volatility view uses */
+export const monthLabel = (date: string) =>
+  `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(2, 4)}`;
+
 const toM = (shares: number) => shares / 1e6;
 
 function stdev(xs: number[]): number {
@@ -61,9 +65,8 @@ export function monthlyVolSeries(bars: DailyBar[], months = 12): SeriesPoint[] {
     .filter((k) => (byMonth.get(k) || []).length >= 5) // skip stub months
     .slice(-months)
     .map((k) => {
-      const [y, m] = k.split("-").map(Number);
       return {
-        p: `${MONTHS[m - 1]} ${String(y).slice(2)}`,
+        p: monthLabel(k),
         v: Math.round(annualizedVol(byMonth.get(k)!) * 10) / 10,
       };
     });

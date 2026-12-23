@@ -19,7 +19,12 @@ const factsBlock = (m: MarketData) => {
 - session: open $${m.open.toFixed(2)}, low $${m.dayLow.toFixed(2)}, high $${m.dayHigh.toFixed(2)}
 - 52-week range: $${m.week52Low.toFixed(2)} – $${m.week52High.toFixed(2)} (price sits at ${rangePos.toFixed(0)}% of the range); 2-year high $${m.high2y.toFixed(2)}
 - realized volatility (annualized, from daily log returns): latest 20-day ${volLatest ?? "—"}%; monthly range over last 12 months ${Math.min(...monthlyVols)}–${Math.max(...monthlyVols)}%
-- volume (M shares): 1-year avg daily ${m.avgVolume}, latest session ${m.latestVolume} (${pct(volVsAvg)} vs avg), 1-year max ${m.maxVolume}`;
+- volume (M shares): 1-year avg daily ${m.avgVolume}, latest session ${m.latestVolume} (${pct(volVsAvg)} vs avg), 1-year max ${m.maxVolume}
+- next scheduled earnings (calendar estimate, may shift): ${
+    m.earnings?.next
+      ? `${m.earnings.next} (${Math.ceil((new Date(m.earnings.next + "T00:00:00Z").getTime() - Date.now()) / 86400000)} days out) — weigh gap risk in the trade plan if it lands before a reasonable holding window`
+      : "none scheduled in the calendar feed"
+  }`;
 };
 
 export const SCHEMA_PROMPT = (

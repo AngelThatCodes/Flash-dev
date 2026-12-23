@@ -68,11 +68,13 @@ Notes: Public URL for the portfolio / resume. Env vars set via CLI; deployment
 protection relaxed to previews-only so production is public.
 
 ### 7. Earnings calendar awareness
-- [ ] Designed
-- [ ] Coded
-- [ ] Integrated
-Notes: Flag when earnings are within N days — vol matrix should visibly spike
-around earnings; agent should mention it in the trade plan.
+- [x] Designed
+- [x] Coded
+- [x] Integrated (live at flash-flash-dev.vercel.app)
+Notes: Finnhub calendar feed. "E" flags on the candle chart (reported dates plus
+the next scheduled one), a trade-plan warning inside 21 days, the date on the 3D
+matrix hover, and the date in the agent's facts block. The free tier only reaches
+back about a month, so past flags accumulate from the first run on a ticker.
 
 ### 8. Multi-timeframe range bars
 - [ ] Designed

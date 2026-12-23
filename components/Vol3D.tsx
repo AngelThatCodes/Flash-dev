@@ -13,7 +13,7 @@ function volColor(t: number) {
   return t < 0.5 ? a.clone().lerp(b, t * 2) : b.clone().lerp(c, (t - 0.5) * 2);
 }
 
-type Hover = { label: string; vol: number; x: number; y: number };
+type Hover = { label: string; vol: number; earnings?: string; x: number; y: number };
 
 export function Vol3D({
   items,
@@ -66,7 +66,7 @@ export function Vol3D({
       const mat = new THREE.MeshLambertMaterial({ color: volColor(t) });
       const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(col * gap - offX, h / 2, row * gap - offZ);
-      mesh.userData = { label: it.p, vol: it.v };
+      mesh.userData = { label: it.p, vol: it.v, earnings: it.earnings };
       group.add(mesh);
       meshes.push(mesh);
     });
@@ -129,6 +129,7 @@ export function Vol3D({
           setHover({
             label: hovered.userData.label,
             vol: hovered.userData.vol,
+            earnings: hovered.userData.earnings,
             x: e.clientX - rect.left,
             y: e.clientY - rect.top,
           });
@@ -200,6 +201,7 @@ export function Vol3D({
         >
           <span style={{ color: C.muted }}>{hover.label}</span>{" "}
           <span style={{ color: C.amber, fontWeight: 700 }}>{Number(hover.vol).toFixed(1)}%</span>
+          {hover.earnings && <span style={{ color: C.text }}> · EARNINGS {hover.earnings}</span>}
         </div>
       )}
       <div

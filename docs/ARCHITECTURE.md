@@ -48,3 +48,4 @@ agent invent a number the API can provide.
 ## Env vars
 - `ANTHROPIC_API_KEY` — server only
 - `POLYGON_API_KEY` — server only
+- `FINNHUB_API_KEY` — server only, optional (earnings dates; the board works without it)

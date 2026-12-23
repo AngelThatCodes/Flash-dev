@@ -11,6 +11,7 @@ import { PriceChart } from "@/components/PriceChart";
 import { CandleChart, type ChartStudies } from "@/components/CandleChart";
 import { VolumeStudy } from "@/components/VolumeStudy";
 import { Vol3D } from "@/components/Vol3D";
+import { monthLabel } from "@/lib/compute";
 import { TradePlan } from "@/components/TradePlan";
 import { Valuation } from "@/components/Valuation";
 import { Projections } from "@/components/Projections";
@@ -160,13 +161,21 @@ export default function Flash() {
   // 3D matrix layout: day = 4 weeks x 7 days, month = 3 x 4 grid of months
   const volItems = useMemo(() => {
     if (!d) return { items: [], rows: 0, cols: 0 };
+    const reported = m?.earnings?.dates || [];
     if (volMode === "day") {
-      const items = (d.volDaily || []).slice(0, 28);
+      const daily = (d.volDaily || []).slice(0, 28);
+      const barDates = (m?.bars || []).slice(-daily.length).map((b) => b.date);
+      const items = daily.map((it, i) =>
+        reported.includes(barDates[i]) ? { ...it, earnings: barDates[i] } : it
+      );
       return { items, rows: 4, cols: 7 };
     }
-    const items = (d.volMonthly || []).slice(0, 12);
+    const items = (d.volMonthly || []).slice(0, 12).map((it) => {
+      const hit = reported.find((date) => monthLabel(date) === it.p);
+      return hit ? { ...it, earnings: hit } : it;
+    });
     return { items, rows: 3, cols: 4 };
-  }, [d, volMode]);
+  }, [d, m, volMode]);
 
   const run = async () => {
     const t = ticker.trim().toUpperCase();
@@ -464,6 +473,7 @@ export default function Flash() {
                     <Stat label="Open" value={fmt(m.open)} />
                     <Stat label="Day low" value={fmt(m.dayLow)} />
                     <Stat label="Day high" value={fmt(m.dayHigh)} />
+                    <Stat label="Next earnings" value={m.earnings?.next ?? "—"} />
                   </div>
                 )}
                 <StatGrid d={d} />
@@ -516,10 +526,12 @@ export default function Flash() {
                     intrinsic={d.intrinsicValue}
                     week52High={d.week52High}
                     week52Low={d.week52Low}
+                    earnings={m.earnings}
                   />
                   <div style={{ fontSize: 10, color: C.muted, marginTop: 8 }}>
                     :: VWAP = rolling 20-session volume-weighted average price · MACD (12,26,9) ·
                     RSI (14, Wilder) — toggle studies above; candles up/down = session close vs open
+                    {m.earnings?.next ? ` · E = earnings (next: ${m.earnings.next}, scheduled)` : ""}
                   </div>
                 </>
               ) : (
@@ -585,7 +597,11 @@ export default function Flash() {
               title={`Trade plan${has.rec ? ` — ${rec.toLowerCase()} setup` : ""}`}
               {...panelProps("plan")}
             >
-              {has.plan ? <TradePlan d={d} /> : <AgentPending what="sizing entry / target / stop" />}
+              {has.plan ? (
+                <TradePlan d={d} nextEarnings={m?.earnings?.next} />
+              ) : (
+                <AgentPending what="sizing entry / target / stop" />
+              )}
             </Panel>
 
             <Panel title="Valuation — reverse DCF" {...panelProps("valuation")}>
