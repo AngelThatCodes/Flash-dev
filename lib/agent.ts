@@ -1,5 +1,6 @@
 import type { MarketData } from "./types";
 import { pct } from "./theme";
+import { HORIZONS, buildForecast } from "./forecast";
 
 /* Server-side only. Phase 2: the agent receives REAL computed stats and
    focuses on judgment — valuation, signal, projections, news — instead of
@@ -14,12 +15,20 @@ const factsBlock = (m: MarketData) => {
   const volLatest = m.volDaily[m.volDaily.length - 1]?.v;
   const monthlyVols = m.volMonthly.map((x) => x.v);
   const volVsAvg = m.avgVolume > 0 ? ((m.latestVolume - m.avgVolume) / m.avgVolume) * 100 : 0;
+  const forecast = buildForecast(m.bars);
+  const ranges = forecast
+    ? HORIZONS.map(({ id, days }) => {
+        const { p10, p90 } = forecast.cone[days];
+        return `${id} $${p10.toFixed(2)}–$${p90.toFixed(2)}`;
+      }).join(", ")
+    : null;
   return `COMPUTED MARKET FACTS for ${m.ticker} — real end-of-day exchange data. TRUST these; do NOT search for, re-derive, or contradict any of them:
 - price: $${m.currentPrice.toFixed(2)} (${m.asOf} close), prev close $${m.prevClose.toFixed(2)} (day change ${pct(dayChange)})
 - session: open $${m.open.toFixed(2)}, low $${m.dayLow.toFixed(2)}, high $${m.dayHigh.toFixed(2)}
 - 52-week range: $${m.week52Low.toFixed(2)} – $${m.week52High.toFixed(2)} (price sits at ${rangePos.toFixed(0)}% of the range); 2-year high $${m.high2y.toFixed(2)}
 - realized volatility (annualized, from daily log returns): latest 20-day ${volLatest ?? "—"}%; monthly range over last 12 months ${Math.min(...monthlyVols)}–${Math.max(...monthlyVols)}%
 - volume (M shares): 1-year avg daily ${m.avgVolume}, latest session ${m.latestVolume} (${pct(volVsAvg)} vs avg), 1-year max ${m.maxVolume}
+- statistical 80% price ranges (volatility model, no directional view): ${ranges ?? "not enough history"} — keep target and stop realistic for the holding window you have in mind
 - next scheduled earnings (calendar estimate, may shift): ${
     m.earnings?.next
       ? `${m.earnings.next} (${Math.ceil((new Date(m.earnings.next + "T00:00:00Z").getTime() - Date.now()) / 86400000)} days out) — weigh gap risk in the trade plan if it lands before a reasonable holding window`

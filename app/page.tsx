@@ -13,6 +13,7 @@ import { VolumeStudy } from "@/components/VolumeStudy";
 import { Vol3D } from "@/components/Vol3D";
 import { monthLabel } from "@/lib/compute";
 import { TradePlan } from "@/components/TradePlan";
+import { Predictive } from "@/components/Predictive";
 import { Valuation } from "@/components/Valuation";
 import { Projections } from "@/components/Projections";
 import { News } from "@/components/News";
@@ -40,6 +41,7 @@ const SECTIONS: Section[] = [
   { id: "volume", label: "VOLUME" },
   { id: "vol3d", label: "3D VOLATILITY" },
   { id: "plan", label: "TRADE PLAN" },
+  { id: "predictive", label: "PREDICTIVE" },
   { id: "valuation", label: "VALUATION" },
   { id: "projections", label: "PROJECTIONS" },
   { id: "history", label: "HISTORY" },
@@ -145,6 +147,8 @@ export default function Flash() {
   const has = {
     rec: agentPartial?.recommendation !== undefined,
     plan: agentPartial?.entryPrice !== undefined,
+    // numbers stream digit by digit, so the levels are only final once the next field starts
+    levels: agentPartial?.rationale !== undefined,
     valuation: agentPartial?.intrinsicValue !== undefined,
     fundamentals: agentPartial?.fundamentals !== undefined,
     news: (agentPartial?.news?.length ?? 0) > 0,
@@ -604,6 +608,22 @@ export default function Flash() {
               )}
             </Panel>
 
+            <Panel title="Predictive analysis — range, odds, signals" {...panelProps("predictive")}>
+              {m?.bars?.length ? (
+                <Predictive
+                  bars={m.bars}
+                  levels={
+                    has.levels ? { target: d.targetPrice, stop: d.stopLoss } : null
+                  }
+                  nextEarnings={m.earnings?.next}
+                />
+              ) : (
+                <div style={{ fontSize: 12, color: C.muted }}>
+                  :: this older saved read has no daily bars — RUN again for predictive analysis
+                </div>
+              )}
+            </Panel>
+
             <Panel title="Valuation — reverse DCF" {...panelProps("valuation")}>
               {has.valuation ? <Valuation d={d} /> : <AgentPending what="running reverse DCF" />}
             </Panel>
@@ -632,7 +652,8 @@ export default function Flash() {
             >
               :: FLASH is an AI research tool for educational purposes. Prices, volume, and volatility are
               computed from end-of-day exchange data (Polygon.io) and may lag intraday moves; news and
-              fundamentals are agent-researched via web search; valuation, signals, and projections are
+              fundamentals are agent-researched via web search; predictive ranges and odds are statistical
+              estimates from past prices; valuation, signals, and projections are
               model-generated scenarios, not forecasts. Nothing here is investment advice — do your own
               diligence before trading.
             </div>

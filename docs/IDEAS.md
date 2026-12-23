@@ -82,6 +82,16 @@ back about a month, so past flags accumulate from the first run on a ticker.
 - [ ] Integrated
 Notes: Extend the 52-week position bar to 1M / 6M / 52W / 5Y toggles.
 
+### 12. Predictive analysis section
+- [x] Designed
+- [x] Coded
+- [ ] Integrated (pending production deploy)
+Notes: PREDICTIVE tab, computed from real daily bars in lib/forecast.ts. 1W/1M/3M
+range cone (EWMA-filtered historical simulation, zero drift), odds of the trade
+plan's target vs stop, a signal test against the any-day baseline, and a
+walk-forward check of how often the 80% range held. The agent also receives the
+ranges as facts. It forecasts range, not direction, and says so on screen.
+
 ### 11. Focus workspace (alphaspace-style)
 - [x] Designed
 - [x] Coded

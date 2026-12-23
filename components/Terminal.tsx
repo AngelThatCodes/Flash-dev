@@ -68,6 +68,7 @@ export function Terminal({
           maxLength={6}
           style={{
             flex: 1,
+            minWidth: 0,
             background: "transparent",
             border: "none",
             color: C.text,
