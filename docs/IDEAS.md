@@ -70,7 +70,7 @@ protection relaxed to previews-only so production is public.
 ### 7. Earnings calendar awareness
 - [x] Designed
 - [x] Coded
-- [x] Integrated (live at flash-flash-dev.vercel.app)
+- [ ] Integrated (merged; pending production deploy)
 Notes: Finnhub calendar feed. "E" flags on the candle chart (reported dates plus
 the next scheduled one), a trade-plan warning inside 21 days, the date on the 3D
 matrix hover, and the date in the agent's facts block. The free tier only reaches
